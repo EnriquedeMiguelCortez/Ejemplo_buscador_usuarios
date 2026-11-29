@@ -2,6 +2,7 @@ import { useState } from 'react'
 import './App.css'
 import Header from './Header' // Para poder renderizar el componente Header, primero hay que importarlo
 import Resultados from './Resultados' // Para poder renderizar el componente Header, primero hay que importarlo
+import Formulario from './Formulario'
 import {mock1} from "./constants/users"
 import CONFIG from "./config/config"
 
@@ -11,6 +12,9 @@ function App() {
   
   const  [resultado, setResultado] = useState(null)  // Al principio el resultado es null
   // Se irá actualizando con la llamada al servidor
+
+  // Para el manejo de errores
+  const [error, setError] = useState(null) // Al principio no hay ningún error
 
   const callServer = async (param) => { // Llamamos al servidor (función asíncrona)
     console.log("Llamada al servidor")
@@ -28,8 +32,10 @@ function App() {
         const data = await Response.json();
         console.log(data);
         setResultado(data.users); // Ahora resultados tendrá los usuarios guardados en el servidor 
+        setError(null); // Ponemos los errores a null (no hay error)
       } catch(error){
         console.log(error);
+        setError({description: error.message});
       }
     } else {
       setResultado(mock1.users) // Si no usamos el servidor, entonces usamos los datos del mock (cargamos los usuarios)
@@ -40,14 +46,13 @@ function App() {
       <div>
         <Header/>
         <h2 id="buscador">Buscador de usuarios</h2>
-        {/* value: es el valor que insertamos en el input
-        Cuando cambia (onChange), setQuery cambia el value, que ahora valdrá el nuevo valor que hayamos insertado
-        Se vuelva a renderizar la aplicación*/}
-        <input type="text" id="query" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar usuario"></input>
-        {/* Al pulsar el botón, se llama al servidor (todavía no está implementado) */}
-        <button id="botonsearch" onClick={()=>callServer()}>Buscar</button>
-
-        <button id="botonall" onClick={()=>callServer("all")}>Buscar Todos</button>
+        
+        {/* Al componente Fomrulario le pasamos 3 props: contenido (query), 
+        setContenido (setQuery) y callServer (callServer) */}
+        <Formulario contenido={query} setContenido={setQuery} callServer={callServer}/>
+        
+        {/* Si ha habido un error, mostramos el h1 con el error */}
+        {error && <h1>Ha habido un error: {error.description}</h1>}
 
         {/* Al componente le pasamos una prop (resultado), que lo definimos con la llamada del servidor */}
         {/* Si esa prop es null (todavía no se ha pulsado el botón), sacamos el <h1>*/}
