@@ -1,42 +1,231 @@
+/* =====================================================================================
+   App.css  —  ESTILOS DEL BUSCADOR DE USUARIOS
+   =====================================================================================
+   Estructura de la página (ver App.jsx):
+     #root
+      ├── #cabecera        -> logo (.logo) + mensaje de bienvenida (.mensaaje)
+      ├── h2#buscador      -> título "Buscador de usuarios"
+      ├── input#query + button#botonsearch + button#botonall   (Formulario)
+      ├── h1               -> "No hay resultados" o mensaje de error
+      └── ul#resultados    -> un <li> (tarjeta) por cada usuario   (Resultados)
+
+   Recordatorio de selectores CSS:
+     #algo   -> elemento con id="algo"
+     .algo   -> elementos con className="algo"
+     a b     -> elementos b que están DENTRO de a
+     a > b   -> elementos b que son hijos DIRECTOS de a
+   ===================================================================================== */
+
+
+/* -------------------------------------------------------------------------------------
+   VARIABLES DE COLOR
+   Se definen una vez y se usan con var(--nombre). Así, para cambiar un color de toda
+   la app basta con tocarlo aquí. index.css pone fondo oscuro por defecto y claro si el
+   sistema está en modo claro; definimos colores para ambos casos.
+   ------------------------------------------------------------------------------------- */
+:root {
+  --acento: #646cff;          /* color principal (botones, bordes al pasar el ratón) */
+  --acento-hover: #535bf2;    /* el mismo, algo más oscuro, para :hover */
+  --tarjeta-fondo: #2f2f2f;   /* fondo de cada tarjeta de usuario (modo oscuro) */
+  --tarjeta-borde: #3d3d3d;   /* borde suave de las tarjetas */
+  --texto-suave: #b5b5b5;     /* texto secundario (el email) */
+  --error: #ff6b6b;           /* color para los mensajes de error */
+}
+
+/* Si el sistema operativo está en MODO CLARO, cambiamos algunos colores */
+@media (prefers-color-scheme: light) {
+  :root {
+    --tarjeta-fondo: #ffffff;
+    --tarjeta-borde: #e3e3e3;
+    --texto-suave: #666666;
+    --error: #c0392b;
+  }
+}
+
+
+/* -------------------------------------------------------------------------------------
+   CONTENEDOR GENERAL
+   #root es el <div> de index.html donde React pinta toda la app.
+   ------------------------------------------------------------------------------------- */
 #root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+  max-width: 1100px;   /* ancho máximo para que en pantallas grandes no quede todo estirado */
+  margin: 0 auto;      /* "auto" a izquierda y derecha -> centrado horizontal */
+  padding: 2rem;       /* espacio interior */
+  text-align: center;  /* centra textos, inputs y botones */
+  width: 100%;
+  box-sizing: border-box; /* el padding se incluye dentro del ancho (evita desbordes) */
 }
 
+
+/* -------------------------------------------------------------------------------------
+   CABECERA (Header.jsx)
+   ------------------------------------------------------------------------------------- */
+#cabecera {
+  display: flex;            /* coloca logo y mensaje en fila */
+  align-items: center;      /* los centra verticalmente entre sí */
+  justify-content: center;  /* y horizontalmente en la página */
+  gap: 1rem;                /* separación entre logo y texto */
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--acento); /* línea de color bajo la cabecera */
+}
+
+/* Logo (el sol) */
 .logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
+  height: 4em;
+  transition: transform 0.4s; /* anima suavemente los cambios de "transform" */
 }
+
+/* Al pasar el ratón por encima, el sol gira un poco y crece */
 .logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+  transform: rotate(20deg) scale(1.1);
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* Mensaje de bienvenida.
+   Se ponen las DOS clases porque en Header.jsx está escrito "mensaaje" (con doble a):
+   así funciona tanto si lo dejas como está como si lo corriges a "mensaje". */
+.mensaaje,
+.mensaje {
+  margin: 0;
+  font-weight: 500;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+
+/* -------------------------------------------------------------------------------------
+   TÍTULO "Buscador de usuarios"
+   ------------------------------------------------------------------------------------- */
+#buscador {
+  margin: 1.5rem 0 1rem;  /* arriba 1.5rem, lados 0, abajo 1rem */
+  font-size: 2rem;
 }
 
-.card {
-  padding: 2em;
+
+/* -------------------------------------------------------------------------------------
+   FORMULARIO (Formulario.jsx): caja de texto + 2 botones
+   ------------------------------------------------------------------------------------- */
+#query {
+  padding: 0.6em 1em;
+  font-size: 1em;
+  width: 260px;
+  border: 1px solid var(--tarjeta-borde);
+  border-radius: 8px;
+  margin: 0.3rem;
+  background-color: var(--tarjeta-fondo);
+  color: inherit;          /* usa el mismo color de texto que el resto de la página */
 }
 
-.read-the-docs {
-  color: #888;
+/* Cuando el input está seleccionado (escribiendo en él) */
+#query:focus {
+  outline: none;                         /* quitamos el contorno por defecto del navegador */
+  border-color: var(--acento);           /* y lo sustituimos por un borde de color */
+  box-shadow: 0 0 0 3px #646cff40;       /* "halo" alrededor (40 al final = transparencia) */
+}
+
+/* Los dos botones del formulario. Heredan forma de index.css (bordes redondeados, etc.) */
+#botonsearch,
+#botonall {
+  margin: 0.3rem;
+  color: white;
+  background-color: var(--acento);
+}
+
+#botonsearch:hover,
+#botonall:hover {
+  background-color: var(--acento-hover);
+}
+
+/* "Buscar Todos" con estilo secundario (solo borde) para diferenciarlo de "Buscar" */
+#botonall {
+  background-color: transparent;
+  color: var(--acento);
+  border: 1px solid var(--acento);
+}
+
+#botonall:hover {
+  color: white;
+}
+
+
+/* -------------------------------------------------------------------------------------
+   MENSAJES (h1 de "No hay resultados" y de error)
+   index.css pone los h1 enormes (3.2em); aquí los reducimos dentro de la app.
+   ------------------------------------------------------------------------------------- */
+#root h1 {
+  font-size: 1.4em;
+  font-weight: 400;
+  color: var(--texto-suave);
+  margin-top: 2rem;
+}
+
+
+/* -------------------------------------------------------------------------------------
+   RESULTADOS (Resultados.jsx): lista de usuarios en forma de tarjetas
+   ------------------------------------------------------------------------------------- */
+#resultados {
+  list-style: none;   /* quita los puntos de la lista <ul> */
+  padding: 0;         /* quita la sangría por defecto del <ul> */
+  margin-top: 2rem;
+
+  /* CSS GRID: reparte las tarjetas en columnas automáticamente.
+     repeat(auto-fill, minmax(220px, 1fr)) =
+       "mete tantas columnas como quepan, cada una de MÍNIMO 220px,
+        y reparte el espacio sobrante entre ellas (1fr)".
+     Resultado: 4-5 columnas en un portátil, 1 en el móvil, sin media queries. */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.2rem;        /* separación entre tarjetas */
+}
+
+/* Cada usuario (un <li>) es una tarjeta */
+#resultados li {
+  background-color: var(--tarjeta-fondo);
+  border: 1px solid var(--tarjeta-borde);
+  border-radius: 12px;
+  padding: 1.2rem 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);  /* sombra suave */
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  /* Flexbox en columna para colocar foto, nombre y email uno debajo de otro */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Al pasar el ratón, la tarjeta "sube" un poco y la sombra crece */
+#resultados li:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* Los párrafos de dentro de la tarjeta, más juntos */
+#resultados li p {
+  margin: 0.25rem 0;
+}
+
+/* Primer párrafo de la tarjeta = "Nombre: ..." -> en negrita */
+#resultados li p:first-child {
+  font-weight: 600;
+}
+
+/* Segundo párrafo = "Email: ..." -> más pequeño y gris.
+   word-break evita que un email largo se salga de la tarjeta. */
+#resultados li p:nth-child(2) {
+  font-size: 0.85em;
+  color: var(--texto-suave);
+  word-break: break-all;
+}
+
+/* Foto del usuario: redonda, con borde de color.
+   "order: -1" la sube visualmente ARRIBA del todo en la tarjeta, aunque en el HTML
+   esté la última (así no hace falta tocar Resultados.jsx). */
+#resultados li p:has(img) {
+  order: -1;
+}
+
+#resultados li img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;       /* recorta la imagen sin deformarla */
+  border-radius: 50%;      /* 50% -> círculo */
+  border: 3px solid var(--acento);
+  background-color: #ffffff22;
 }
